@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>မြန်မာ Number Guessing LIVE</title>
+<style>
+:root{--bg:#090d1c;--panel:#141c35;--cyan:#48e4ff;--pink:#ff4ca0;--gold:#ffd66b;--white:#f7f8ff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0%,#263d70 0,#111a34 36%,#080b17 78%);color:var(--white);font-family:system-ui,"Noto Sans Myanmar","Myanmar Text",sans-serif;display:flex;align-items:center;justify-content:center;padding:18px}
+.wrap{width:min(100%,650px);text-align:center}
+.kicker{letter-spacing:3px;color:var(--cyan);font-weight:800;font-size:clamp(12px,2.5vw,17px)}
+h1{font-size:clamp(30px,7vw,54px);line-height:1.35;margin:10px 0;color:#fff;text-shadow:0 0 22px #48e4ff66}
+.sub{color:#c9d5f5;font-size:clamp(15px,3vw,21px);margin:0 0 20px}
+.card{background:linear-gradient(145deg,#192747ee,#11182fee);border:1px solid #5b7bc077;border-radius:26px;padding:clamp(18px,4vw,30px);box-shadow:0 18px 60px #0008}
+.range{color:var(--gold);font-weight:800;font-size:clamp(17px,3.4vw,24px)}
+.big{font-size:clamp(64px,18vw,120px);font-weight:950;line-height:1.15;margin:14px 0;color:var(--cyan);text-shadow:0 0 28px #48e4ff77}
+.message{font-size:clamp(18px,4vw,26px);font-weight:800;min-height:2.2em}
+.hint{color:#cbd5f1;font-size:clamp(14px,3vw,19px);margin-top:8px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+button{border:0;border-radius:14px;padding:14px 10px;font:800 clamp(14px,3vw,18px) system-ui,"Noto Sans Myanmar",sans-serif;cursor:pointer;color:#081326;background:linear-gradient(90deg,var(--cyan),#9cf5ff)}
+button.secondary{background:linear-gradient(90deg,#ffd66b,#ffefb3)}
+button.dark{background:#293657;color:white;border:1px solid #53658d}
+input{width:100%;margin-top:16px;padding:15px;border-radius:13px;border:1px solid #52658c;background:#0a1125;color:white;font-size:22px;text-align:center}
+.note{color:#aebbd9;font-size:13px;margin-top:18px;line-height:1.6}
+.pill{display:inline-block;padding:7px 13px;border:1px solid #48e4ff66;border-radius:99px;color:var(--cyan);font-size:13px;margin-top:15px}
+@media(max-width:420px){.controls{grid-template-columns:1fr}.card{padding:17px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="kicker">MYANMAR INTERACTIVE LIVE GAME</div>
+  <h1>နံပါတ် ခန့်မှန်းပွဲ</h1>
+  <p class="sub">Comment မှာ 1 ကနေ 100 အတွင်း ခန့်မှန်းပါ</p>
+  <section class="card">
+    <div class="range">🎯 NUMBER CHALLENGE · 1 — 100</div>
+    <div class="big" id="display">?</div>
+    <div class="message" id="message">ပွဲစဖို့ အဆင်သင့်လား?</div>
+    <div class="hint" id="hint">LIVE Chat မှာ သင့်နံပါတ်ကို ရေးပေးပါ 👇</div>
+    <input id="guess" type="number" min="1" max="100" placeholder="Host စစ်ရန် နံပါတ်ထည့်ပါ" aria-label="နံပါတ်ထည့်ပါ">
+    <div class="controls">
+      <button onclick="startRound()">ပွဲအသစ် စမယ်</button>
+      <button class="secondary" onclick="checkGuess()">အဖြေ စစ်မယ်</button>
+      <button class="dark" onclick="showHint('low')">နံပါတ် ပိုကြီးတယ် ↑</button>
+      <button class="dark" onclick="showHint('high')">နံပါတ် ပိုငယ်တယ် ↓</button>
+      <button class="secondary" onclick="reveal()">အဖြေ ဖော်မယ်</button>
+      <button class="dark" onclick="resetBoard()">ပြန်စမယ်</button>
+    </div>
+    <div class="pill">🏆 မှန်ကန်သူ = ဒီပွဲရဲ့ Winner</div>
+  </section>
+  <p class="note">မှတ်ချက် — ကြည့်သူများ၏ TikTok Comment ကို LIVE host က ကိုယ်တိုင်ကြည့်ပြီး နံပါတ်ထည့်စစ်ဆေးပေးရပါမယ်။ ဒီစာမျက်နှာက Comment များကို အလိုအလျောက်ဖတ်ရှုခြင်း မပြုပါ။</p>
+</main>
+<script>
+let answer = Math.floor(Math.random()*100)+1;
+let active = false;
+const $ = id => document.getElementById(id);
+function startRound(){
+  answer = Math.floor(Math.random()*100)+1; active=true;
+  $('display').textContent='?'; $('message').textContent='ပွဲစပါပြီ!'; 
+  $('hint').textContent='Comment မှာ 1–100 အတွင်း နံပါတ်ခန့်မှန်းပါ။';
+  $('guess').value='';
+}
+function checkGuess(){
+  if(!active){$('message').textContent='အရင်ဆုံး ပွဲအသစ် စပါ။';return;}
+  const n=Number($('guess').value);
+  if(!Number.isInteger(n)||n<1||n>100){$('message').textContent='1 ကနေ 100 အတွင်း နံပါတ်ထည့်ပါ။';return;}
+  if(n===answer){$('display').textContent=answer;$('message').textContent='🎉 အဖြေမှန်ပါပြီ! Winner ရပါပြီ!';$('hint').textContent='နောက်တစ်ပွဲအတွက် ပွဲအသစ် စနိုင်ပါပြီ။';active=false;}
+  else if(n<answer){$('message').textContent='ဒီနံပါတ်ထက် ပိုကြီးပါတယ် ↑';$('hint').textContent='ထပ်ခန့်မှန်းကြည့်ပါ။';}
+  else{$('message').textContent='ဒီနံပါတ်ထက် ပိုငယ်ပါတယ် ↓';$('hint').textContent='ထပ်ခန့်မှန်းကြည့်ပါ။';}
+}
+function showHint(dir){if(!active){$('message').textContent='အရင်ဆုံး ပွဲအသစ် စပါ။';return;}$('message').textContent=dir==='low'?'ပိုကြီးတဲ့ နံပါတ်ကို ရှာပါ ↑':'ပိုငယ်တဲ့ နံပါတ်ကို ရှာပါ ↓';}
+function reveal(){if(!active){$('message').textContent='ပွဲအသစ် စပြီးမှ အဖြေဖော်နိုင်ပါတယ်။';return;}$('display').textContent=answer;$('message').textContent='ဒီပွဲရဲ့ အဖြေက '+answer+' ပါ။';$('hint').textContent='နောက်တစ်ပွဲ စဖို့ ပွဲအသစ်ကို နှိပ်ပါ။';active=false;}
+function resetBoard(){$('display').textContent='?';$('message').textContent='ပွဲစဖို့ အဆင်သင့်လား?';$('hint').textContent='LIVE Chat မှာ သင့်နံပါတ်ကို ရေးပေးပါ 👇';$('guess').value='';active=false;}
+$('guess').addEventListener('keydown',e=>{if(e.key==='Enter')checkGuess();});
+</script>
+</body>
+</html>
